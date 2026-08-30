@@ -1,3 +1,6 @@
+# 🧩 Widget API
+
+
 GlueDock unterstützt externe C#-Widgets über eine gemeinsame Widget API.
 
 Ein Widget implementiert:
