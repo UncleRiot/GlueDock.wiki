@@ -1,174 +1,133 @@
 # 🔌 IGlueDockWidget
 
-IGlueDockWidget ist der zentrale Vertrag zwischen GlueDock und einem Widget.
+`IGlueDockWidget` is the main contract every GlueDock widget implements.
 
 Namespace:
 
-GlueDock
+`GlueDock`
 
----
+Definition:
 
-## Metadaten
+    public interface IGlueDockWidget : IDisposable
 
-DisplayName
+## Metadata
 
-Klartextname des Widgets.
+### DisplayName
 
-Beispiel:
+Returns the name shown for the widget.
 
-public string DisplayName => "Clock";
+    string DisplayName { get; }
 
-Description
+### Description
 
-Kurze Beschreibung des Widgets.
+Returns an optional short description.
 
-Beispiel:
+Default:
 
-public string Description =>
-    "Clock with alarm, timer, stopwatch and calendar.";
+    string.Empty
 
----
+## Feature Flags
 
-## Unterstützte Funktionen
+The host can query whether a widget provides specific functions.
 
-HasSettings
+    bool HasSettings { get; }
+    bool HasAlarm { get; }
+    bool HasTimer { get; }
+    bool HasStopwatch { get; }
+    bool HasCalendar { get; }
 
-true, wenn das Widget eigene Einstellungen anbietet.
+## Active States
 
-HasAlarm
+These properties report whether a related function is currently active.
 
-true, wenn das Widget eine Alarm-Funktion anbietet.
+    bool IsAlarmActive { get; }
+    bool IsTimerActive { get; }
+    bool IsStopwatchActive { get; }
+    bool IsCalendarActive { get; }
 
-HasTimer
+All four have a default value of:
 
-true, wenn das Widget eine Timer-Funktion anbietet.
+    false
 
-HasStopwatch
+## Hover Behavior
 
-true, wenn das Widget eine Stopwatch-Funktion anbietet.
+    bool DisableDefaultHoverEffect { get; }
 
-HasCalendar
+Set this according to whether the widget wants GlueDock's default hover effect.
 
-true, wenn das Widget eine Kalender-Funktion anbietet.
+## Initialization
 
----
+    void Initialize(
+        GlueDockWidgetContext context);
 
-## Hauptansicht
+Called by GlueDock before the widget view is created.
 
-CreateView()
+The supplied context contains instance-specific paths and logging access.
 
-Erstellt die eigentliche Widget-Oberfläche für das Dock.
+## Main View
 
-Rückgabe:
+    FrameworkElement CreateView();
 
-FrameworkElement
+Creates the widget's main WPF view.
 
-Beispiel:
-
-public FrameworkElement CreateView()
-{
-    return new Grid();
-}
-
----
-
-## Initialisierung
-
-Initialize(GlueDockWidgetContext context)
-
-Wird von GlueDock vor der Verwendung des Widgets aufgerufen.
-
-Typische Aufgaben:
-
-- Context speichern
-- Einstellungen laden
-- Zustand laden
-- Ressourcen vorbereiten
-
----
+The method must return a valid `FrameworkElement`.
 
 ## Companion View
 
-HasCompanionView
+    bool HasCompanionView { get; }
 
-Gibt an, ob aktuell eine Companion View angezeigt werden soll.
+Reports whether the widget currently exposes a companion view.
 
-CreateCompanionView()
+    event EventHandler? CompanionViewChanged;
 
-Erstellt die Companion View.
+Notify GlueDock when the companion view state changes.
 
-Rückgabe:
+    FrameworkElement? CreateCompanionView();
 
-FrameworkElement?
+Creates the current companion view.
 
-CompanionViewChanged
+    void CloseCompanion();
 
-Muss ausgelöst werden, wenn sich der Companion-Zustand ändert.
+Default implementation:
 
-Beispiel:
+    empty
 
-CompanionViewChanged?.Invoke(
-    this,
-    EventArgs.Empty);
+Widgets that maintain their own companion state can override this behavior.
 
-CloseCompanion()
+## Host Appearance
 
-Wird aufgerufen, wenn GlueDock den Companion explizit schließt.
+    void ApplyHostAppearance(
+        GlueDockWidgetAppearance appearance);
 
-Laufende Funktionen wie Timer oder Alarm sollten dadurch nur beendet werden, wenn das Widget das ausdrücklich so definiert.
+Receives the current GlueDock appearance.
 
----
+Default implementation:
 
-## Widget-Aktionen
+    empty
 
-OpenSettings(Window owner)
+## Widget Actions
 
-Öffnet die Widget-Einstellungen.
+    void OpenSettings(
+        Window owner);
 
-OpenAlarm(Window owner)
+    void OpenAlarm(
+        Window owner);
 
-Öffnet die Alarm-Funktion.
+    void OpenTimer(
+        Window owner);
 
-OpenTimer(Window owner)
+    void OpenStopwatch(
+        Window owner);
 
-Öffnet die Timer-Funktion.
+    void OpenCalendar(
+        Window owner);
 
-OpenStopwatch(Window owner)
+These methods are called by the host for the corresponding widget actions.
 
-Öffnet die Stopwatch-Funktion.
+## Cleanup
 
-OpenCalendar(Window owner)
+Because `IGlueDockWidget` inherits from `IDisposable`, every implementation must provide:
 
-Öffnet die Kalender-Funktion.
+    void Dispose();
 
----
-
-## Host-Darstellung
-
-ApplyHostAppearance(GlueDockWidgetAppearance appearance)
-
-Erhält die aktuelle GlueDock-Darstellung.
-
-Damit kann das Widget eigene Fenster und Companion Views an das Host-Theme anpassen.
-
----
-
-## Ressourcen freigeben
-
-
-Dispose()
-
-Wird verwendet, um Ressourcen sauber freizugeben.
-
-Typische Aufgaben:
-
-- Timer stoppen
-- Events abmelden
-- Fenster schließen
-- Datei-Handles freigeben
-
----
-
-## Nächste Seite
-
-[Widget Context](Widget-API-Widget-Context)
+Use it to release resources owned by the widget.
