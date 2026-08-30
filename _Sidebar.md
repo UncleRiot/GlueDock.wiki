@@ -3,7 +3,7 @@
 - [Widget API](https://github.com/UncleRiot/GlueDock/wiki/Widget-API)
   - [Getting Started](https://github.com/UncleRiot/GlueDock/wiki/Widget-API-Getting-Started)
   - [IGlueDockWidget](https://github.com/UncleRiot/GlueDock/wiki/Widget-API-IGlueDockWidget)
-  - [Widget Context](https://github.com/UncleRiot/GlueDock/wiki/Widget-API-Widget-Context)
+  - [Widget Context](https://github.com/UncleRiot/GlueDock/wiki/GlueDockWidgetContext)
   - [Appearance & Themes](https://github.com/UncleRiot/GlueDock/wiki/Widget-API-Appearance)
   - [Companion Views](https://github.com/UncleRiot/GlueDock/wiki/Widget-API-Companion-Views)
   - [Widget Discovery](https://github.com/UncleRiot/GlueDock/wiki/Widget-API-Discovery)
